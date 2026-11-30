@@ -182,5 +182,25 @@ describe('signer utilities', () => {
       expect(address).toMatch(/^0x[0-9a-f]{40}$/i)
       expect(address.toLowerCase()).toBe('0x3cd0a705a2dc65e5b1e1205896baa2be8a07c6e0')
     })
+
+    it('should derive an EVM hex address for an ECDSA signer object', () => {
+      const privateKey = hexToBytes(
+        '5fb92d6e98884f76de468fa3f6278f8807c48bebc13595d45af5bdc4da702133'
+      )
+      const signer = createEcdsaSigner(privateKey)
+
+      const address = deriveAddress(signer)
+
+      expect(address).toMatch(/^0x[0-9a-f]{40}$/i)
+      expect(address.toLowerCase()).toBe('0xf24ff3a9cf04c71dbc94d0b566f7a27b94566cac')
+    })
+
+    it('should derive an SS58 address for an Sr25519 signer object', () => {
+      const signer = createSr25519Signer('//Alice')
+
+      const address = deriveAddress(signer)
+
+      expect(address).toBe('5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY')
+    })
   })
 })
