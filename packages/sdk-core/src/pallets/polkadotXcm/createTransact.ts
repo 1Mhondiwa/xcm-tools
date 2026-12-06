@@ -60,12 +60,13 @@ export const createTransactInstructions = async <
   const { call, originKind } = options
   const weightKey = version < Version.V5 ? 'require_weight_at_most' : 'fallback_max_weight'
   const weight = await resolveMaxWeight(api, version, destChain, address, options)
+  const encodedCall = typeof call === 'string' ? call : await api.txToHex(call)
   return [
     {
       Transact: {
         origin_kind: originKind ?? 'SovereignAccount',
         [weightKey]: convertWeight(weight),
-        call: typeof call === 'string' ? api.encodeTx(call) : call
+        call: api.encodeTx(encodedCall)
       }
     },
     {

@@ -10,6 +10,7 @@ describe('createTransactInstructions', () => {
     clone: vi.fn(),
     init: vi.fn(),
     txFromHex: vi.fn(),
+    txToHex: vi.fn(),
     getPaymentInfo: vi.fn(),
     encodeTx: vi.fn((hex: string) => ({ encoded: hex }))
   } as unknown as PolkadotApi<unknown, unknown, unknown>
@@ -124,5 +125,29 @@ describe('createTransactInstructions', () => {
         proof_size: 222n
       }
     })
+  })
+
+  it('encodes a TRes call object via txToHex', async () => {
+    const tx = { fake: 'tx' }
+    const txToHexSpy = vi.spyOn(mockApi, 'txToHex').mockResolvedValue('0xabcdef')
+    const encodeTxSpy = vi.spyOn(mockApi, 'encodeTx')
+
+    const result = await createTransactInstructions(
+      mockApi,
+      { ...baseOptions, call: tx, maxWeight: mockWeight },
+      Version.V5,
+      'Polkadot',
+      'address'
+    )
+
+    const instr = result[0]
+
+    if (!instr.Transact) {
+      throw new Error('Expected Transact instruction')
+    }
+
+    expect(txToHexSpy).toHaveBeenCalledWith(tx)
+    expect(encodeTxSpy).toHaveBeenCalledWith('0xabcdef')
+    expect(instr.Transact.call).toEqual({ encoded: '0xabcdef' })
   })
 })
